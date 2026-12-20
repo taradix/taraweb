@@ -1,0 +1,47 @@
+# Safe anywhere: development and tests use this file alone, building the
+# images from source. Production adds its overrides with COMPOSE_FILE in
+# its .env.
+name: taraweb-dev
+
+include:
+  - path: ./taracert/compose.yml
+services:
+  frontend:
+    image: ghcr.io/taradix/taraweb-frontend:${IMAGE_TAG:-dev}
+    build: frontend
+    networks:
+      default:
+        aliases:
+          - taraweb-frontend
+    restart: always
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://127.0.0.1/" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+
+  nginx:
+    image: nginx:1.31.11-alpine
+    depends_on:
+      certbot:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    volumes:
+      - certbot-certs:/etc/letsencrypt:ro
+      - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
+      - ./nginx/docker-entrypoint.d/40-trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro
+      - ./nginx/docker-entrypoint.d/50-reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
+    environment:
+      CERT_RELOAD_INTERVAL: ${CERT_RELOAD_INTERVAL:-300}
+      CERT_RELOAD_FILE: ${CERT_RELOAD_FILE:-/etc/letsencrypt/live/fullchain.pem}
+      NGINX_TRUSTED_PROXIES: ${NGINX_TRUSTED_PROXIES:-}
+    networks:
+      default:
+        aliases:
+          - taraweb-nginx
+    restart: always
+
+networks:
+  default:
+    driver: bridge
