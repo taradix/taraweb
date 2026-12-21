@@ -67,9 +67,3 @@ Development
    cd frontend
    npm install
    npm run dev
-
-
-Contributing
-------------
-
-See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
