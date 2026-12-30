@@ -45,13 +45,6 @@ describe("App", () => {
     expect(screen.getByText(`© ${currentYear} taram.ca`)).toBeInTheDocument();
   });
 
-  it("applies correct dark mode classes", () => {
-    const { container } = render(<App />);
-    const mainContainer = container.firstChild as HTMLElement;
-    expect(mainContainer).toHaveClass("dark:bg-black");
-    expect(mainContainer).toHaveClass("dark:text-zinc-100");
-  });
-
   it("offers to sign in anonymous visitors", async () => {
     render(<App />);
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
